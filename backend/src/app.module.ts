@@ -29,6 +29,7 @@ import {
 } from './erp/erp.controllers';
 import { AutomationService } from './automation/automation.service';
 import { ExtensionsController } from './extensions/extensions.controller';
+import { HealthController } from './common/health.controller';
 
 @Module({
   imports: [
@@ -38,6 +39,7 @@ import { ExtensionsController } from './extensions/extensions.controller';
     IntegrationsModule,
   ],
   controllers: [
+    HealthController,
     AuthController,
     RegistrationController,
     AdminController,
