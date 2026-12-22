@@ -1,0 +1,59 @@
+{
+  "info": {
+    "name": "NEXORA College ERP API v1",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000/api/v1" },
+    { "key": "firebaseToken", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth - Resolve Identifier",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/resolve-identifier",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"role\":\"Student\",\"identifier\":\"DEN2401001\"}" }
+      }
+    },
+    {
+      "name": "Auth - Me",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/auth/me",
+        "header": [{ "key": "Authorization", "value": "Bearer {{firebaseToken}}" }]
+      }
+    },
+    {
+      "name": "Attendance - Submit to Google Sheets",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/attendance/submit",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{firebaseToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"classId\":\"uuid\",\"subject\":\"Operating System\",\"date\":\"2026-12-22\",\"lecturePeriod\":1,\"entries\":[{\"denId\":\"DEN2401001\",\"status\":\"Present\"}]}"
+        }
+      }
+    },
+    {
+      "name": "Payments - Create Razorpay Order",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/payments/orders",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{firebaseToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"feeType\":\"TUITION_INSTALLMENT\",\"referenceId\":\"uuid\",\"idempotencyKey\":\"idem-001\"}"
+        }
+      }
+    }
+  ]
+}

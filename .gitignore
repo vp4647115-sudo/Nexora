@@ -1,0 +1,33 @@
+# Secrets & environment files
+.env
+.env.local
+.env.*.local
+!.env.example
+*.jks
+*.keystore
+key.properties
+google-services.json
+GoogleService-Info.plist
+
+# Node / NestJS / Next.js
+node_modules/
+dist/
+.next/
+.wrangler/
+coverage/
+
+# Flutter / Dart / Android
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+nexora_erp_android/build/
+nexora_erp_android/android/.gradle/
+nexora_erp_android/android/local.properties
+*.apk
+*.aab
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
