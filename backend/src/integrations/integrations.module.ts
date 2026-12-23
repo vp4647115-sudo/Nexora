@@ -5,6 +5,7 @@ import { GoogleDriveService } from './google-drive/google-drive.service';
 import { GoogleSheetsService } from './google-sheets/google-sheets.service';
 import { RazorpayService } from './razorpay/razorpay.service';
 import { AuditService } from '../security/audit.service';
+import { EmailService } from './email/email.service';
 
 @Global()
 @Module({
@@ -15,6 +16,7 @@ import { AuditService } from '../security/audit.service';
     GoogleSheetsService,
     RazorpayService,
     AuditService,
+    EmailService,
   ],
   exports: [
     FirebaseService,
@@ -23,6 +25,7 @@ import { AuditService } from '../security/audit.service';
     GoogleSheetsService,
     RazorpayService,
     AuditService,
+    EmailService,
   ],
 })
 export class IntegrationsModule {}

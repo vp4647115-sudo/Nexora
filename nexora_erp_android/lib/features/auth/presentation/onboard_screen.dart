@@ -71,7 +71,11 @@ class _OnboardScreenState extends ConsumerState<OnboardScreen> {
     return st['proof'] != null && until > _nowMs;
   }
 
-  bool get _ready => _isVerified('email') && _isVerified('phone');
+  bool get _validPhone => RegExp(
+    r'^[6-9]\d{9}$',
+  ).hasMatch(_phoneCtrl.text.replaceAll(RegExp(r'\D'), ''));
+
+  bool get _ready => _isVerified('email') && _validPhone;
 
   Future<void> _verifyChannel(String key, bool check) async {
     final value = key == 'phone'
@@ -119,10 +123,17 @@ class _OnboardScreenState extends ConsumerState<OnboardScreen> {
   Future<void> _next() async {
     if (_busy) return;
     setState(() => _error = null);
-    if (!_ready) {
+    if (!_isVerified('email')) {
       setState(() {
         _step = 0;
-        _error = 'Verify your email and mobile number to continue.';
+        _error = 'Verify your college email to continue.';
+      });
+      return;
+    }
+    if (!_validPhone) {
+      setState(() {
+        _step = 0;
+        _error = 'Enter a valid 10-digit mobile number.';
       });
       return;
     }
@@ -195,7 +206,7 @@ class _OnboardScreenState extends ConsumerState<OnboardScreen> {
       'Pending HOD approval',
     ];
     const helps = [
-      'Verify your email and mobile number to continue.',
+      'Verify your college email and enter your mobile number to continue.',
       'Your course determines which subjects appear.',
       'Check your class and subjects before saving.',
       'Please allow 24 hours for review. You can sign in only after approval.',
@@ -334,13 +345,20 @@ class _OnboardScreenState extends ConsumerState<OnboardScreen> {
                         isPhone: false,
                       ),
                       const SizedBox(height: 14),
-                      _buildContactField(
-                        keyName: 'phone',
-                        label: 'Mobile number (+91)',
+                      const Text(
+                        'Mobile number (+91)',
+                        style: TextStyle(fontWeight: FontWeight.w500),
+                      ),
+                      const SizedBox(height: 6),
+                      TextField(
                         controller: _phoneCtrl,
-                        otpController: _phoneOtpCtrl,
-                        hint: '10-digit number',
-                        isPhone: true,
+                        keyboardType: TextInputType.phone,
+                        maxLength: 10,
+                        onChanged: (_) => setState(() => _error = null),
+                        decoration: const InputDecoration(
+                          hintText: '10-digit number',
+                          counterText: '',
+                        ),
                       ),
                     ] else if (_step == 1) ...[
                       const Text(

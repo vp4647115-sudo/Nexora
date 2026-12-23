@@ -4,22 +4,21 @@ import { IsEmail, IsIn, IsInt, IsNotEmpty, IsOptional, IsString, Max, Min } from
 import { RegistrationService } from './registration.service';
 
 class SendEmailOtpDto {
-  @IsString() @IsNotEmpty() firebaseIdToken: string;
   @IsEmail() email: string;
 }
 
 class VerifyEmailOtpDto {
-  @IsString() @IsNotEmpty() firebaseIdToken: string;
   @IsEmail() email: string;
   @IsString() @IsNotEmpty() code: string;
 }
 
 class SubmitRegistrationDto {
-  @IsString() @IsNotEmpty() firebaseIdToken: string;
+  @IsOptional() @IsString() firebaseUid?: string;
   @IsIn(['Student', 'Teacher']) role: 'Student' | 'Teacher';
   @IsString() @IsNotEmpty() username: string;
   @IsString() @IsNotEmpty() fullName: string;
   @IsEmail() email: string;
+  @IsString() @IsNotEmpty() mobileNumber: string;
   @IsString() @IsNotEmpty() emailProof: string;
   @IsOptional() @IsString() enrollmentNumber?: string;
   @IsOptional() @IsString() employeeId?: string;
@@ -36,15 +35,15 @@ export class RegistrationController {
   constructor(private readonly registration: RegistrationService) {}
 
   @Post('email-otp/send')
-  @ApiOperation({ summary: 'Send 6-digit email OTP bound to verified Firebase phone UID' })
+  @ApiOperation({ summary: 'Send 6-digit HTML email OTP' })
   sendOtp(@Body() dto: SendEmailOtpDto) {
-    return this.registration.sendEmailOtp(dto.firebaseIdToken, dto.email);
+    return this.registration.sendEmailOtp(dto.email);
   }
 
   @Post('email-otp/verify')
   @ApiOperation({ summary: 'Verify 6-digit email OTP and issue proof token' })
   verifyOtp(@Body() dto: VerifyEmailOtpDto) {
-    return this.registration.verifyEmailOtp(dto.firebaseIdToken, dto.email, dto.code);
+    return this.registration.verifyEmailOtp(dto.email, dto.code);
   }
 
   @Post('submit')

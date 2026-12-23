@@ -4,7 +4,9 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import * as crypto from 'crypto';
 import { AuthenticatedUser } from '../common/decorators/auth.decorators';
+import { EmailService } from '../integrations/email/email.service';
 import { FirebaseService } from '../integrations/firebase/firebase.service';
 import { GoogleDriveService } from '../integrations/google-drive/google-drive.service';
 import { GoogleSheetsService } from '../integrations/google-sheets/google-sheets.service';
@@ -21,6 +23,7 @@ export class AdminService {
     private readonly sheets: GoogleSheetsService,
     private readonly razorpay: RazorpayService,
     private readonly audit: AuditService,
+    private readonly emailService: EmailService,
   ) {}
 
   async listRegistrations(status = 'PENDING') {
@@ -41,7 +44,7 @@ export class AdminService {
   ) {
     const { data: reqRow, error } = await this.supabase.db
       .from('registration_requests')
-      .select('*, users!inner(id, firebase_uid, email, role)')
+      .select('*, users!inner(id, firebase_uid, username, email, role)')
       .eq('id', requestId)
       .single();
     if (error || !reqRow) throw new NotFoundException('Registration request not found.');
@@ -67,10 +70,18 @@ export class AdminService {
       .update({ status: newStatus })
       .eq('id', reqRow.user_id);
 
+    let loginId = '';
+    let temporaryPassword = '';
+    let emailSent = false;
+
     if (approve) {
+      temporaryPassword = crypto.randomBytes(10).toString('base64url');
+      await this.firebase.updatePassword(reqRow.users.firebase_uid, temporaryPassword);
+
       if (reqRow.requested_role === 'Student') {
         const enrol = String(p.enrollmentNumber || '').toUpperCase();
         const denId = `DEN${enrol}`;
+        loginId = denId;
         await this.supabase.db.from('student_profiles').insert({
           user_id: reqRow.user_id,
           den_id: denId,
@@ -89,6 +100,7 @@ export class AdminService {
       } else if (reqRow.requested_role === 'Teacher') {
         const empId = String(p.employeeId || '').toUpperCase();
         const sipId = `SIP${empId}`;
+        loginId = sipId;
         await this.supabase.db.from('teacher_profiles').insert({
           user_id: reqRow.user_id,
           sip_id: sipId,
@@ -101,6 +113,15 @@ export class AdminService {
           sipId,
         });
       }
+
+      emailSent = await this.emailService.sendApprovalCredentials({
+        toEmail: reqRow.users.email,
+        fullName: p.fullName,
+        role: reqRow.requested_role,
+        loginId,
+        username: reqRow.users.username,
+        temporaryPassword,
+      });
     }
 
     // Send approval/rejection notification to user's devices
@@ -126,7 +147,7 @@ export class AdminService {
       resourceId: requestId,
     });
 
-    return { id: requestId, status: newStatus };
+    return { id: requestId, status: newStatus, loginId, emailSent };
   }
 
   async suspendUser(admin: AuthenticatedUser, userId: string, suspend: boolean) {
