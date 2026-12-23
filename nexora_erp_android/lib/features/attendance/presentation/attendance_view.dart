@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
@@ -167,7 +167,7 @@ class _AttendanceViewState extends ConsumerState<AttendanceView> {
           ),
           const SizedBox(height: 12),
           DropdownButtonFormField<int>(
-            value: _subjectIndex.clamp(0, subjects.length - 1),
+            initialValue: _subjectIndex.clamp(0, subjects.length - 1),
             isExpanded: true,
             items: List.generate(
               subjects.length,

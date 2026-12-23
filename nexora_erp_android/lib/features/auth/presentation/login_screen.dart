@@ -81,23 +81,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    'Login options',
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
-                  IconButton(
-                    icon: const Icon(Icons.settings_outlined),
-                    tooltip: 'Server endpoint',
-                    onPressed: () {
-                      Navigator.pop(ctx);
-                      _openServerConfig();
-                    },
-                  ),
-                ],
-              ),
+              Text('Sign in as', style: Theme.of(context).textTheme.titleLarge),
               const SizedBox(height: 8),
               ...List.generate(_roles.length, (i) {
                 final r = _roles[i];
@@ -121,41 +105,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           ),
         );
       },
-    );
-  }
-
-  Future<void> _openServerConfig() async {
-    final repo = ref.read(workspaceRepoProvider);
-    final current = await repo.getBaseUrl();
-    if (!mounted) return;
-    final ctrl = TextEditingController(text: current);
-    await showDialog<void>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('NEXORA API Server'),
-        content: TextField(
-          controller: ctrl,
-          decoration: const InputDecoration(
-            labelText: 'Backend Base URL',
-            hintText:
-                'https://nexora-college-workspace.paperybun64.chatgpt.site',
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
-          ),
-          ElevatedButton(
-            onPressed: () async {
-              await repo.setBaseUrl(ctrl.text);
-              if (ctx.mounted) Navigator.pop(ctx);
-              await ref.read(workspaceProvider.notifier).refresh();
-            },
-            child: const Text('Save'),
-          ),
-        ],
-      ),
     );
   }
 
@@ -287,143 +236,294 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       'SIP + punching number',
       'Enter your admin ID',
     ][r];
+    final headingText = const [
+      'Welcome back',
+      'Teacher portal',
+      'Admin portal',
+    ][r];
+    final descText = const [
+      'Sign in with your DEN ID to view classes, attendance and results.',
+      'Sign in with your SIP ID to manage classes, attendance and marks.',
+      'Sign in with your Admin ID to manage institution operations.',
+    ][r];
 
     return Scaffold(
-      backgroundColor: _role == 'Student'
-          ? const Color(0xFFF3F7FF)
-          : Colors.white,
-      body: Column(
-        children: [
-          CampusHeaderArtwork(
-            height: MediaQuery.sizeOf(context).height < 700 ? 155 : 205,
-            onMenuTap: _openRolePicker,
-          ),
-          Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(16, 18, 16, 28),
+      backgroundColor: Colors.white,
+      body: SafeArea(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final screenHeight = constraints.maxHeight;
+            final isCompact = screenHeight < 700;
+            final isTall = screenHeight > 860;
+            final photoHeight = isCompact
+                ? 200.0
+                : isTall
+                ? 268.0
+                : (screenHeight * 0.28).clamp(220.0, 260.0);
+            final topPadding = isCompact ? 16.0 : 20.0;
+            final sectionGap = isCompact
+                ? 20.0
+                : isTall
+                ? 28.0
+                : 24.0;
+
+            return SingleChildScrollView(
+              padding: EdgeInsets.fromLTRB(
+                24,
+                topPadding,
+                24,
+                isCompact ? 24 : 32,
+              ),
               child: Center(
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 440),
-                  child: Container(
-                    padding: _role == 'Student'
-                        ? const EdgeInsets.all(20)
-                        : const EdgeInsets.symmetric(horizontal: 6),
-                    decoration: _role == 'Student'
-                        ? BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(20),
-                            border: Border.all(color: const Color(0xFFE1E9F6)),
-                          )
-                        : null,
-                    child: Form(
-                      key: _formKey,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            '$_role login',
-                            style: Theme.of(context).textTheme.headlineLarge,
-                          ),
-                          if (_role == 'Student') ...[
-                            const SizedBox(height: 6),
-                            const Text(
-                              'View classes, attendance and results.',
-                              style: TextStyle(
-                                color: NexoraTokens.textMuted,
-                                fontSize: 15,
+                  constraints: const BoxConstraints(maxWidth: 460),
+                  child: Form(
+                    key: _formKey,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // 1. NEXORA logo and hamburger menu
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const NexoraLogo(size: 32),
+                                const SizedBox(width: 10),
+                                Text(
+                                  'NEXORA',
+                                  style: Theme.of(context).textTheme.titleLarge
+                                      ?.copyWith(
+                                        fontWeight: FontWeight.w800,
+                                        letterSpacing: 0.4,
+                                        color: NexoraTokens.textHeading,
+                                      ),
+                                ),
+                              ],
+                            ),
+                            Material(
+                              color: NexoraTokens.background,
+                              borderRadius: BorderRadius.circular(12),
+                              child: InkWell(
+                                borderRadius: BorderRadius.circular(12),
+                                onTap: _openRolePicker,
+                                child: const SizedBox(
+                                  width: 44,
+                                  height: 44,
+                                  child: Icon(
+                                    LucideIcons.menu,
+                                    size: 22,
+                                    color: NexoraTokens.textHeading,
+                                  ),
+                                ),
                               ),
                             ),
                           ],
-                          if (ws.errorMessage != null) ...[
-                            const SizedBox(height: 12),
-                            Text(
+                        ),
+                        SizedBox(height: sectionGap),
+
+                        // 2. Real-world campus photograph
+                        Container(
+                          width: double.infinity,
+                          height: photoHeight,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(
+                              color: NexoraTokens.border.withValues(alpha: 0.7),
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: NexoraTokens.textHeading.withValues(
+                                  alpha: 0.06,
+                                ),
+                                blurRadius: 18,
+                                offset: const Offset(0, 8),
+                              ),
+                            ],
+                          ),
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(20),
+                            child: Image.asset(
+                              'assets/images/campus_photo.jpg',
+                              width: double.infinity,
+                              height: photoHeight,
+                              fit: BoxFit.cover,
+                            ),
+                          ),
+                        ),
+                        SizedBox(height: sectionGap),
+
+                        // 3. Welcome heading & 4. Login description
+                        Text(
+                          headingText,
+                          style: Theme.of(context).textTheme.headlineLarge
+                              ?.copyWith(
+                                fontSize: 28,
+                                fontWeight: FontWeight.w700,
+                                color: NexoraTokens.textHeading,
+                                letterSpacing: -0.7,
+                              ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          descText,
+                          style: const TextStyle(
+                            color: NexoraTokens.textMuted,
+                            fontSize: 15,
+                            height: 1.45,
+                          ),
+                        ),
+                        if (ws.errorMessage != null) ...[
+                          const SizedBox(height: 14),
+                          Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 12,
+                            ),
+                            decoration: BoxDecoration(
+                              color: NexoraTokens.tintRed,
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: NexoraTokens.toneRed.withValues(
+                                  alpha: 0.28,
+                                ),
+                              ),
+                            ),
+                            child: Text(
                               ws.errorMessage!,
                               style: const TextStyle(
                                 color: NexoraTokens.errorText,
+                                fontSize: 13.5,
                                 fontWeight: FontWeight.w500,
                               ),
                             ),
-                          ],
-                          const SizedBox(height: 18),
-                          Text(
-                            idLabel,
-                            style: const TextStyle(fontWeight: FontWeight.w600),
                           ),
-                          const SizedBox(height: 6),
-                          TextFormField(
-                            controller: _idCtrl,
-                            textInputAction: TextInputAction.next,
-                            decoration: InputDecoration(
-                              hintText: idHint,
-                              prefixIcon: const Icon(
-                                LucideIcons.userRound,
+                        ],
+                        SizedBox(height: sectionGap),
+
+                        // 5. DEN ID / Role ID field
+                        Text(
+                          idLabel,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w600,
+                            fontSize: 14,
+                            color: NexoraTokens.textHeading,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        TextFormField(
+                          controller: _idCtrl,
+                          textInputAction: TextInputAction.next,
+                          decoration: InputDecoration(
+                            hintText: idHint,
+                            prefixIcon: const Icon(
+                              LucideIcons.userRound,
+                              size: 19,
+                              color: NexoraTokens.textMuted,
+                            ),
+                          ),
+                          validator: (v) => (v == null || v.trim().isEmpty)
+                              ? 'Required'
+                              : null,
+                        ),
+                        const SizedBox(height: 18),
+
+                        // 6. Password field
+                        const Text(
+                          'Password',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w600,
+                            fontSize: 14,
+                            color: NexoraTokens.textHeading,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        TextFormField(
+                          controller: _passCtrl,
+                          obscureText: !_showPassword,
+                          textInputAction: TextInputAction.done,
+                          onFieldSubmitted: (_) => _submit(),
+                          decoration: InputDecoration(
+                            hintText: 'Enter your password',
+                            prefixIcon: const Icon(
+                              LucideIcons.lockKeyhole,
+                              size: 19,
+                              color: NexoraTokens.textMuted,
+                            ),
+                            suffixIcon: IconButton(
+                              onPressed: () => setState(
+                                () => _showPassword = !_showPassword,
+                              ),
+                              icon: Icon(
+                                _showPassword
+                                    ? LucideIcons.eyeOff
+                                    : LucideIcons.eye,
                                 size: 19,
-                                color: Color(0xFF627590),
+                                color: NexoraTokens.textMuted,
                               ),
                             ),
-                            validator: (v) => (v == null || v.trim().isEmpty)
-                                ? 'Required'
-                                : null,
                           ),
-                          const SizedBox(height: 14),
-                          const Text(
-                            'Password',
-                            style: TextStyle(fontWeight: FontWeight.w600),
-                          ),
-                          const SizedBox(height: 6),
-                          TextFormField(
-                            controller: _passCtrl,
-                            obscureText: !_showPassword,
-                            textInputAction: TextInputAction.done,
-                            onFieldSubmitted: (_) => _submit(),
-                            decoration: InputDecoration(
-                              hintText: _role == 'Student'
-                                  ? 'Your password'
-                                  : 'Enter your password',
-                              prefixIcon: const Icon(
-                                LucideIcons.lockKeyhole,
-                                size: 19,
-                                color: Color(0xFF627590),
-                              ),
-                              suffixIcon: IconButton(
-                                onPressed: () => setState(
-                                  () => _showPassword = !_showPassword,
-                                ),
-                                icon: Icon(
-                                  _showPassword
-                                      ? LucideIcons.eyeOff
-                                      : LucideIcons.eye,
-                                  size: 19,
-                                ),
-                              ),
-                            ),
-                            validator: (v) =>
-                                (v == null || v.isEmpty) ? 'Required' : null,
-                          ),
-                          const SizedBox(height: 10),
-                          Wrap(
+                          validator: (v) =>
+                              (v == null || v.isEmpty) ? 'Required' : null,
+                        ),
+                        const SizedBox(height: 12),
+
+                        // 7. Remember me & Forgot Password
+                        SizedBox(
+                          width: double.infinity,
+                          child: Wrap(
                             alignment: WrapAlignment.spaceBetween,
                             crossAxisAlignment: WrapCrossAlignment.center,
+                            spacing: 8,
+                            runSpacing: 4,
                             children: [
                               InkWell(
+                                borderRadius: BorderRadius.circular(8),
                                 onTap: () =>
                                     setState(() => _remember = !_remember),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Checkbox(
-                                      value: _remember,
-                                      onChanged: (v) => setState(
-                                        () => _remember = v ?? false,
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 4,
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      SizedBox(
+                                        width: 22,
+                                        height: 22,
+                                        child: Checkbox(
+                                          value: _remember,
+                                          onChanged: (v) => setState(
+                                            () => _remember = v ?? false,
+                                          ),
+                                          materialTapTargetSize:
+                                              MaterialTapTargetSize.shrinkWrap,
+                                        ),
                                       ),
-                                      materialTapTargetSize:
-                                          MaterialTapTargetSize.shrinkWrap,
-                                    ),
-                                    const Text('Remember me'),
-                                  ],
+                                      const SizedBox(width: 8),
+                                      const Text(
+                                        'Remember me',
+                                        style: TextStyle(
+                                          fontSize: 14,
+                                          color: NexoraTokens.textPrimary,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               ),
                               TextButton(
+                                style: TextButton.styleFrom(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 6,
+                                  ),
+                                  minimumSize: Size.zero,
+                                  tapTargetSize:
+                                      MaterialTapTargetSize.shrinkWrap,
+                                ),
                                 onPressed: () {
                                   ref
                                       .read(workspaceProvider.notifier)
@@ -433,110 +533,65 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                 child: const Text(
                                   'Forgot password?',
                                   style: TextStyle(
-                                    color: NexoraTokens.primaryBlue,
+                                    color: NexoraTokens.tonePurple,
                                     fontWeight: FontWeight.w600,
+                                    fontSize: 14,
                                   ),
                                 ),
                               ),
                             ],
                           ),
-                          const SizedBox(height: 14),
-                          if (_role == 'Student')
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: OutlinedButton(
-                                    onPressed: () {
-                                      final years = ws.years
-                                          .map((y) => y.first.toString())
-                                          .toList();
-                                      Navigator.push(
-                                        context,
-                                        MaterialPageRoute<void>(
-                                          builder: (_) =>
-                                              OnboardScreen(years: years),
-                                        ),
-                                      );
-                                    },
-                                    child: const Text('Register'),
-                                  ),
+                        ),
+                        const SizedBox(height: 24),
+
+                        // 8. Register and Login buttons
+                        if (_role == 'Student')
+                          Row(
+                            children: [
+                              Expanded(
+                                child: OutlinedButton(
+                                  onPressed: () {
+                                    final years = ws.years
+                                        .map((y) => y.first.toString())
+                                        .toList();
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute<void>(
+                                        builder: (_) =>
+                                            OnboardScreen(years: years),
+                                      ),
+                                    );
+                                  },
+                                  child: const Text('Register'),
                                 ),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: ElevatedButton(
-                                    onPressed: ws.busy ? null : _submit,
-                                    child: Text(
-                                      ws.busy ? 'Opening…' : 'Log in',
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            )
-                          else
-                            SizedBox(
-                              width: double.infinity,
-                              child: ElevatedButton(
-                                onPressed: ws.busy ? null : _submit,
-                                child: Text(ws.busy ? 'Opening…' : 'Log in'),
                               ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: ElevatedButton(
+                                  onPressed: ws.busy ? null : _submit,
+                                  child: Text(
+                                    ws.busy ? 'Signing in…' : 'Log in',
+                                  ),
+                                ),
+                              ),
+                            ],
+                          )
+                        else
+                          SizedBox(
+                            width: double.infinity,
+                            child: ElevatedButton(
+                              onPressed: ws.busy ? null : _submit,
+                              child: Text(ws.busy ? 'Signing in…' : 'Log in'),
                             ),
-                          if (_role == 'Student') ...[
-                            const SizedBox(height: 16),
-                            Container(
-                              padding: const EdgeInsets.all(12),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFF2F7FF),
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(
-                                  color: const Color(0xFFDBE7FB),
-                                ),
-                              ),
-                              child: const Row(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Icon(
-                                    LucideIcons.circleQuestionMark,
-                                    size: 20,
-                                    color: NexoraTokens.primaryBlue,
-                                  ),
-                                  SizedBox(width: 10),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          'Need help signing in?',
-                                          style: TextStyle(
-                                            fontWeight: FontWeight.w600,
-                                            fontSize: 13.5,
-                                          ),
-                                        ),
-                                        SizedBox(height: 3),
-                                        Text(
-                                          'For password recovery, use your enrolment number and registered email.',
-                                          style: TextStyle(
-                                            color: NexoraTokens.textMuted,
-                                            fontSize: 13,
-                                            height: 1.4,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
+                          ),
+                      ],
                     ),
                   ),
                 ),
               ),
-            ),
-          ),
-        ],
+            );
+          },
+        ),
       ),
     );
   }

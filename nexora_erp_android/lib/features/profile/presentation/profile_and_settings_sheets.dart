@@ -1,10 +1,11 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/errors/error_mapper.dart';
 import '../../../core/theme/nexora_theme.dart';
 import '../../workspace/domain/workspace_state.dart';
 import '../../workspace/presentation/workspace_controller.dart';
@@ -284,8 +285,9 @@ Future<void> _pickAndUploadPhoto(
     }, successMessage: 'Photo updated');
   } catch (e) {
     if (context.mounted) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(e.toString())));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(NexoraErrorMapper.toUserMessage(e))),
+      );
     }
   }
 }
@@ -331,12 +333,14 @@ void showSettingsSheet(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const Text(
-                        'Cloud storage',
+                        'Cloud sync & storage',
                         style: TextStyle(fontWeight: FontWeight.w700),
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'Supabase · ${ws.pendingCloud > 0 ? '${ws.pendingCloud} changes waiting' : 'No pending changes'}',
+                        ws.pendingCloud > 0
+                            ? '${ws.pendingCloud} changes waiting to sync'
+                            : 'All records synced',
                         style: Theme.of(context).textTheme.bodySmall,
                       ),
                       if (ws.driveFolder != null)
@@ -347,34 +351,16 @@ void showSettingsSheet(
                             ),
                             mode: LaunchMode.externalApplication,
                           ),
-                          child: const Text('Open media folder'),
+                          child: const Text('Open institutional media folder'),
                         ),
                       Row(
                         children: [
-                          if (ws.driveReady)
-                            OutlinedButton(
-                              onPressed: () async {
-                                final base = await ref
-                                    .read(workspaceRepoProvider)
-                                    .getBaseUrl();
-                                await launchUrl(
-                                  Uri.parse('$base/api/data?connect=1'),
-                                  mode: LaunchMode.externalApplication,
-                                );
-                              },
-                              child: Text(
-                                ws.driveFolder != null
-                                    ? 'Reconnect Drive'
-                                    : 'Connect Google Drive',
-                              ),
-                            )
-                          else
-                            Expanded(
-                              child: Text(
-                                'Google Drive is waiting for OAuth credentials.',
-                                style: Theme.of(context).textTheme.bodySmall,
-                              ),
+                          Expanded(
+                            child: Text(
+                              ws.driveReady ? 'Document storage is connected.' : 'Document storage is managed by your institution administrator.',
+                              style: Theme.of(context).textTheme.bodySmall,
                             ),
+                          ),
                           const SizedBox(width: 8),
                           OutlinedButton(
                             onPressed: () {

@@ -1,8 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../../core/constants/academic_catalog.dart';
+import '../../../core/errors/error_mapper.dart';
 import '../../../core/services/native_services.dart';
 import '../../../core/theme/nexora_theme.dart';
 import '../../../core/widgets/nexora_components.dart';
@@ -81,7 +82,7 @@ class _FeesViewState extends ConsumerState<FeesView> {
               Expanded(
                 flex: 3,
                 child: DropdownButtonFormField<String>(
-                  value: _branch,
+                  initialValue: _branch,
                   isExpanded: true,
                   items: [
                     const DropdownMenuItem(
@@ -99,7 +100,7 @@ class _FeesViewState extends ConsumerState<FeesView> {
               Expanded(
                 flex: 2,
                 child: DropdownButtonFormField<int>(
-                  value: _year,
+                  initialValue: _year,
                   isExpanded: true,
                   items: [
                     const DropdownMenuItem(value: 0, child: Text('All years')),
@@ -490,7 +491,7 @@ class _FeesViewState extends ConsumerState<FeesView> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         DropdownButtonFormField<String>(
-          value: idFee,
+          initialValue: idFee,
           isExpanded: true,
           items: ws.roster
               .map(
@@ -664,7 +665,7 @@ class _FeesViewState extends ConsumerState<FeesView> {
               } catch (e) {
                 if (!mounted) return;
                 ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text(e.toString())),
+                  SnackBar(content: Text(NexoraErrorMapper.toUserMessage(e))),
                 );
               }
             },

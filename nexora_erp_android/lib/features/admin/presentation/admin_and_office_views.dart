@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -41,8 +41,9 @@ class _DirectoryViewState extends ConsumerState<DirectoryView> {
       if (x['role'] != targetRole) {
         return false;
       }
-      if (_branchFilter.isNotEmpty && x['branch'] != _branchFilter)
+      if (_branchFilter.isNotEmpty && x['branch'] != _branchFilter) {
         return false;
+      }
       final yr = ((int.tryParse('${x['sem'] ?? 1}') ?? 1) / 2).ceil();
       if (_yearFilter != 0 && yr != _yearFilter) return false;
       final statusOk = isReview
@@ -93,7 +94,7 @@ class _DirectoryViewState extends ConsumerState<DirectoryView> {
                 SizedBox(
                   width: 125,
                   child: DropdownButtonFormField<String>(
-                    value: _statusFilter,
+                    initialValue: _statusFilter,
                     items: const ['Pending', 'Approved', 'Rejected', 'Removed']
                         .map((s) => DropdownMenuItem(value: s, child: Text(s)))
                         .toList(),
@@ -345,7 +346,7 @@ class _DirectoryViewState extends ConsumerState<DirectoryView> {
                   ),
                   const SizedBox(height: 10),
                   DropdownButtonFormField<String>(
-                    value: adminScope,
+                    initialValue: adminScope,
                     isExpanded: true,
                     items: (ws.isRoot ? AcademicCatalog.scopes : [ws.scope])
                         .map((s) => DropdownMenuItem(value: s, child: Text(s)))
@@ -355,7 +356,7 @@ class _DirectoryViewState extends ConsumerState<DirectoryView> {
                   ),
                 ] else ...[
                   DropdownButtonFormField<String>(
-                    value: branch,
+                    initialValue: branch,
                     isExpanded: true,
                     items: (isFirst ? AcademicCatalog.branches : [scopeBranch])
                         .map((b) => DropdownMenuItem(value: b, child: Text(b)))
@@ -364,7 +365,7 @@ class _DirectoryViewState extends ConsumerState<DirectoryView> {
                   ),
                   const SizedBox(height: 10),
                   DropdownButtonFormField<String>(
-                    value: year,
+                    initialValue: year,
                     items: ws.years
                         .map(
                           (y) => DropdownMenuItem(
@@ -380,7 +381,7 @@ class _DirectoryViewState extends ConsumerState<DirectoryView> {
                     children: [
                       Expanded(
                         child: DropdownButtonFormField<int>(
-                          value: sem,
+                          initialValue: sem,
                           items:
                               (isFirst
                                       ? [1, 2]
@@ -400,7 +401,7 @@ class _DirectoryViewState extends ConsumerState<DirectoryView> {
                       const SizedBox(width: 8),
                       Expanded(
                         child: DropdownButtonFormField<String>(
-                          value: div,
+                          initialValue: div,
                           items: const ['A', 'B', 'C']
                               .map(
                                 (d) => DropdownMenuItem(
@@ -575,7 +576,7 @@ class DepartmentsView extends ConsumerWidget {
                 const SizedBox(height: 12),
                 if (step == 1) ...[
                   DropdownButtonFormField<String>(
-                    value: branch,
+                    initialValue: branch,
                     items: AcademicCatalog.branches
                         .map((b) => DropdownMenuItem(value: b, child: Text(b)))
                         .toList(),
@@ -700,7 +701,7 @@ class _CoursesViewState extends State<CoursesView> {
               Expanded(
                 flex: 3,
                 child: DropdownButtonFormField<String>(
-                  value: _branch,
+                  initialValue: _branch,
                   isExpanded: true,
                   items: AcademicCatalog.branches
                       .map((b) => DropdownMenuItem(value: b, child: Text(b)))
@@ -712,7 +713,7 @@ class _CoursesViewState extends State<CoursesView> {
               Expanded(
                 flex: 2,
                 child: DropdownButtonFormField<int>(
-                  value: _year,
+                  initialValue: _year,
                   items: (dip ? [1, 2, 3] : [1, 2, 3, 4])
                       .map(
                         (y) =>
@@ -941,7 +942,7 @@ class _FeedbackViewState extends ConsumerState<FeedbackView> {
             )
           else ...[
             DropdownButtonFormField<String>(
-              value: selected,
+              initialValue: selected,
               isExpanded: true,
               items: targets
                   .map(

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/errors/error_mapper.dart';
 import '../../../core/network/nexora_api_client.dart';
 import '../../../core/storage/offline_database.dart';
 import '../../../core/storage/secure_session_storage.dart';
@@ -95,10 +96,11 @@ class WorkspaceController extends StateNotifier<WorkspaceState> {
       } else {
         state = state.copyWith(
           loading: false,
-          isOffline: true,
+          isOffline: e.statusCode != 401,
           signedOut: true,
           pendingSyncCount: pendingCount,
-          errorMessage: e.message,
+          errorMessage: e.statusCode == 401 ? null : e.message,
+          clearError: e.statusCode == 401,
         );
       }
     }
@@ -261,7 +263,7 @@ class WorkspaceController extends StateNotifier<WorkspaceState> {
         toastMessage: synced > 0 ? 'Synced $synced offline change(s)' : null,
       );
     } catch (e) {
-      state = state.copyWith(toastMessage: e.toString());
+      state = state.copyWith(toastMessage: NexoraErrorMapper.toUserMessage(e));
     }
   }
 

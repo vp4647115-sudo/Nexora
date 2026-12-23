@@ -9,8 +9,7 @@
     "start:dev": "ts-node-dev --respawn --transpile-only src/main.ts",
     "test": "jest --runInBand",
     "test:cov": "jest --coverage --runInBand",
-    "typecheck": "tsc --noEmit",
-    "seed:admin": "npx ts-node scripts/seed-root-admin.ts"
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@nestjs/common": "^10.4.15",

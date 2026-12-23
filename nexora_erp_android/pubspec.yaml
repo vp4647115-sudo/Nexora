@@ -29,6 +29,7 @@ dependencies:
   flutter_local_notifications: ^18.0.1
   lucide_icons_flutter: ^4.0.5
 
+  material_ui: any
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -41,3 +42,4 @@ flutter:
     - assets/images/favicon.svg
     - assets/images/campus.svg
     - assets/images/hills.svg
+    - assets/images/campus_photo.jpg

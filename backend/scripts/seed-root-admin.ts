@@ -1,72 +1,93 @@
-import 'dotenv/config';
 import * as crypto from 'crypto';
-import * as admin from 'firebase-admin';
+import * as fs from 'fs';
+import * as path from 'path';
 import { createClient } from '@supabase/supabase-js';
+import * as admin from 'firebase-admin';
+
+function loadEnv(envPath: string): Record<string, string> {
+  const out: Record<string, string> = {};
+  if (!fs.existsSync(envPath)) return out;
+  for (const line of fs.readFileSync(envPath, 'utf8').split(/\r?\n/)) {
+    const m = line.match(/^([^#=]+)=(.*)$/);
+    if (m) {
+      out[m[1].trim()] = m[2].trim().replace(/^['"]|['"]$/g, '');
+    }
+  }
+  return out;
+}
 
 async function main() {
-  const supabaseUrl = process.env.SUPABASE_URL;
-  const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  const projectId = process.env.FIREBASE_PROJECT_ID;
-  const clientEmail = process.env.FIREBASE_CLIENT_EMAIL;
-  const privateKey = (process.env.FIREBASE_PRIVATE_KEY || '').replace(/\\n/g, '\n');
-
-  if (!supabaseUrl || !supabaseKey || supabaseKey.includes('replace-with')) {
-    throw new Error('Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY in backend/.env');
-  }
-  if (!projectId || !clientEmail || !privateKey || privateKey.includes('REPLACE')) {
-    throw new Error('Missing FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL, or FIREBASE_PRIVATE_KEY in backend/.env');
+  const env = { ...loadEnv(path.resolve(__dirname, '../.env')), ...process.env };
+  const supabaseUrl = env.SUPABASE_URL;
+  const supabaseKey = env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!supabaseUrl || !supabaseKey) {
+    throw new Error('SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are required in backend/.env');
   }
 
-  const adminEmail = process.env.ADMIN_EMAIL || 'admin@nexora.college.edu';
-  const adminName = process.env.ADMIN_NAME || 'Vaibhav Patil';
-  const adminId = process.env.ADMIN_ID || 'ADM01';
-  const adminPhone = process.env.ADMIN_PHONE || '+919999999999';
-  const generatedPassword = crypto.randomBytes(12).toString('base64url');
+  // Initialize Firebase Admin
+  if (!admin.apps.length) {
+    if (env.FIREBASE_SERVICE_ACCOUNT_JSON) {
+      const sa = JSON.parse(env.FIREBASE_SERVICE_ACCOUNT_JSON);
+      admin.initializeApp({ credential: admin.credential.cert(sa) });
+    } else if (env.GOOGLE_APPLICATION_CREDENTIALS_PATH) {
+      const sa = JSON.parse(fs.readFileSync(env.GOOGLE_APPLICATION_CREDENTIALS_PATH, 'utf8'));
+      admin.initializeApp({ credential: admin.credential.cert(sa) });
+    } else {
+      throw new Error('FIREBASE_SERVICE_ACCOUNT_JSON or GOOGLE_APPLICATION_CREDENTIALS_PATH is required.');
+    }
+  }
 
-  const app = admin.initializeApp({
-    credential: admin.credential.cert({ projectId, clientEmail, privateKey }),
-  });
+  const adminId = env.ADMIN_SEED_ID || 'ADM-001';
+  const username = (env.ADMIN_SEED_USERNAME || 'nexora_admin').toLowerCase();
+  const email = (env.ADMIN_SEED_EMAIL || (env.ADMIN_EMAILS || '').split(',')[0] || 'admin@nexora.edu').trim().toLowerCase();
+  const fullName = env.ADMIN_SEED_NAME || 'NEXORA Root Administrator';
+  const mobile = env.ADMIN_SEED_MOBILE || '9999999999';
+  const password = env.ADMIN_SEED_PASSWORD || `Nexora#${crypto.randomBytes(6).toString('base64url')}9!`;
 
+  // 1. Create or update Firebase Auth user
   let fbUser: admin.auth.UserRecord;
   try {
-    fbUser = await app.auth().getUserByEmail(adminEmail);
-    fbUser = await app.auth().updateUser(fbUser.uid, {
-      password: generatedPassword,
+    fbUser = await admin.auth().getUserByEmail(email);
+    fbUser = await admin.auth().updateUser(fbUser.uid, {
+      password,
+      emailVerified: true,
+      displayName: fullName,
       disabled: false,
-      emailVerified: true,
     });
-  } catch {
-    fbUser = await app.auth().createUser({
-      email: adminEmail,
-      password: generatedPassword,
-      displayName: adminName,
+  } catch (err: unknown) {
+    const code = (err as { code?: string })?.code;
+    if (code !== 'auth/user-not-found') throw err;
+    fbUser = await admin.auth().createUser({
+      email,
+      password,
       emailVerified: true,
+      displayName: fullName,
     });
   }
 
-  await app.auth().setCustomUserClaims(fbUser.uid, {
+  await admin.auth().setCustomUserClaims(fbUser.uid, {
     role: 'Admin',
-    adminId,
-    isRootAdmin: true,
+    status: 'APPROVED',
   });
 
-  const supabase = createClient(supabaseUrl, supabaseKey, {
+  // 2. Upsert into Supabase users & admin_profiles
+  const sb = createClient(supabaseUrl, supabaseKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 
-  const { data: userRow, error: userErr } = await supabase
+  const { data: userRow, error: userErr } = await sb
     .from('users')
     .upsert(
       {
         firebase_uid: fbUser.uid,
-        username: adminId.toLowerCase(),
-        email: adminEmail,
-        mobile_number: adminPhone,
-        email_verified: true,
-        mobile_verified: true,
+        username,
+        email,
+        mobile,
+        full_name: fullName,
         role: 'Admin',
         status: 'APPROVED',
-        must_change_password: true,
+        email_verified: true,
+        mobile_verified: true,
       },
       { onConflict: 'email' },
     )
@@ -74,35 +95,30 @@ async function main() {
     .single();
 
   if (userErr || !userRow) {
-    throw new Error(`Supabase users upsert failed: ${userErr?.message}`);
+    throw new Error(`Failed to upsert Supabase user: ${userErr?.message || 'unknown error'}`);
   }
 
-  const { error: profileErr } = await supabase.from('admin_profiles').upsert(
+  const { error: adminErr } = await sb.from('admin_profiles').upsert(
     {
       user_id: userRow.id,
       admin_id: adminId,
-      employee_id: adminId,
-      full_name: adminName,
       is_root_admin: true,
-      scope_label: 'Diploma · Computer Engineering · Years 2–3',
-      designation: 'Root Administrator / HOD',
     },
     { onConflict: 'admin_id' },
   );
 
-  if (profileErr) {
-    throw new Error(`Supabase admin_profiles upsert failed: ${profileErr.message}`);
+  if (adminErr) {
+    throw new Error(`Failed to upsert admin_profiles: ${adminErr.message}`);
   }
 
-  console.log('=== NEXORA ROOT ADMIN PROVISIONED ===');
+  console.log('=== NEXORA Root Admin Ready ===');
   console.log(`Admin ID : ${adminId}`);
-  console.log(`Username : ${adminId.toLowerCase()}`);
-  console.log(`Email    : ${adminEmail}`);
-  console.log(`Password : ${generatedPassword}`);
-  console.log('Change this password after your first sign-in.');
+  console.log(`Username : ${username}`);
+  console.log(`Email    : ${email}`);
+  console.log(`Password : ${password}`);
 }
 
-main().catch((err) => {
-  console.error('Seed failed:', err.message);
+main().catch((e) => {
+  console.error('Seed failed:', e instanceof Error ? e.message : e);
   process.exit(1);
 });

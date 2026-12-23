@@ -1,6 +1,9 @@
 import 'dart:io';
+
 import 'package:dio/dio.dart';
+
 import '../config/app_config.dart';
+import '../errors/error_mapper.dart';
 import '../storage/secure_session_storage.dart';
 
 class NexoraApiException implements Exception {
@@ -41,7 +44,8 @@ class NexoraApiClient {
     return {
       'Authorization': 'Bearer $token',
       // Legacy cookie compatibility when pointing to v13 D1 worker
-      if (RegExp(r'^[a-f0-9]{64}$').hasMatch(token)) 'Cookie': 'nxsession=$token',
+      if (RegExp(r'^[a-f0-9]{64}$').hasMatch(token))
+        'Cookie': 'nxsession=$token',
     };
   }
 
@@ -183,10 +187,16 @@ class NexoraApiClient {
       }
       final data = response.data;
       if (response.statusCode != null && response.statusCode! >= 400) {
-        final msg = (data is Map && data['error'] != null)
+        final serverMsg = (data is Map && data['error'] != null)
             ? data['error'].toString()
-            : 'Request failed (${response.statusCode}).';
-        throw NexoraApiException(msg, statusCode: response.statusCode);
+            : null;
+        throw NexoraApiException(
+          NexoraErrorMapper.fromStatusCode(
+            response.statusCode,
+            serverMessage: serverMsg,
+          ),
+          statusCode: response.statusCode,
+        );
       }
       return data;
     } on DioException catch (e) {
@@ -254,10 +264,14 @@ class NexoraApiClient {
     final status = response.statusCode ?? 500;
     final data = response.data;
     if (status >= 400) {
-      final msg = (data is Map && (data['message'] != null || data['error'] != null))
+      final serverMsg =
+          (data is Map && (data['message'] != null || data['error'] != null))
           ? (data['message'] ?? data['error']).toString()
-          : 'Server returned $status.';
-      throw NexoraApiException(msg, statusCode: status);
+          : null;
+      throw NexoraApiException(
+        NexoraErrorMapper.fromStatusCode(status, serverMessage: serverMsg),
+        statusCode: status,
+      );
     }
     if (data is Map<String, dynamic>) return data;
     if (data is Map) return Map<String, dynamic>.from(data);
@@ -265,15 +279,6 @@ class NexoraApiClient {
   }
 
   String _friendlyDioError(DioException e) {
-    switch (e.type) {
-      case DioExceptionType.connectionTimeout:
-      case DioExceptionType.sendTimeout:
-      case DioExceptionType.receiveTimeout:
-        return 'Connection timed out. Please try again.';
-      case DioExceptionType.connectionError:
-        return 'Connection unavailable. Check your internet.';
-      default:
-        return 'Unable to reach NEXORA server.';
-    }
+    return NexoraErrorMapper.fromDioException(e);
   }
 }
