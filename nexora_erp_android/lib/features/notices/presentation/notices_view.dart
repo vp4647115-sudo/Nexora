@@ -1,11 +1,10 @@
 import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 
-import '../../../core/errors/error_mapper.dart';
 import '../../../core/services/native_services.dart';
 import '../../../core/theme/nexora_theme.dart';
 import '../../../core/widgets/nexora_components.dart';
@@ -168,7 +167,7 @@ class NoticesView extends ConsumerWidget {
                             });
                           } catch (e) {
                             setModal(() {
-                              error = NexoraErrorMapper.toUserMessage(e);
+                              error = e.toString();
                               uploading = false;
                             });
                           }
@@ -284,11 +283,8 @@ class _AttachmentTileState extends ConsumerState<_AttachmentTile> {
                     );
                   } catch (e) {
                     if (context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(NexoraErrorMapper.toUserMessage(e)),
-                        ),
-                      );
+                      ScaffoldMessenger.of(context)
+                          .showSnackBar(SnackBar(content: Text(e.toString())));
                     }
                   } finally {
                     if (mounted) setState(() => _downloading = false);

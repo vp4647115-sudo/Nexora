@@ -5,7 +5,8 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 class SecureSessionStorage {
   SecureSessionStorage({FlutterSecureStorage? storage})
     : _storage =
-          storage ?? const FlutterSecureStorage(aOptions: AndroidOptions());
+          storage ??
+          const FlutterSecureStorage(aOptions: AndroidOptions());
 
   final FlutterSecureStorage _storage;
 

@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -71,9 +71,9 @@ class _OnboardScreenState extends ConsumerState<OnboardScreen> {
     return st['proof'] != null && until > _nowMs;
   }
 
-  bool get _validPhone =>
-      RegExp(r'^[6-9]\d{9}$')
-          .hasMatch(_phoneCtrl.text.replaceAll(RegExp(r'\D'), ''));
+  bool get _validPhone => RegExp(
+    r'^[6-9]\d{9}$',
+  ).hasMatch(_phoneCtrl.text.replaceAll(RegExp(r'\D'), ''));
 
   bool get _ready => _isVerified('email') && _validPhone;
 
@@ -377,7 +377,7 @@ class _OnboardScreenState extends ConsumerState<OnboardScreen> {
                       ),
                       const SizedBox(height: 6),
                       DropdownButtonFormField<String>(
-                        initialValue: _program,
+                        value: _program,
                         items: AcademicCatalog.programs
                             .map(
                               (p) => DropdownMenuItem(value: p, child: Text(p)),
@@ -400,7 +400,7 @@ class _OnboardScreenState extends ConsumerState<OnboardScreen> {
                       ),
                       const SizedBox(height: 6),
                       DropdownButtonFormField<String>(
-                        initialValue: _branch,
+                        value: _branch,
                         items: AcademicCatalog.branches
                             .map(
                               (b) => DropdownMenuItem(value: b, child: Text(b)),
@@ -423,7 +423,7 @@ class _OnboardScreenState extends ConsumerState<OnboardScreen> {
                                 ),
                                 const SizedBox(height: 6),
                                 DropdownButtonFormField<String>(
-                                  initialValue: _year,
+                                  value: _year,
                                   items:
                                       (widget.years.isEmpty
                                               ? ['2026–27']
@@ -453,7 +453,7 @@ class _OnboardScreenState extends ConsumerState<OnboardScreen> {
                                 ),
                                 const SizedBox(height: 6),
                                 DropdownButtonFormField<String>(
-                                  initialValue: _div,
+                                  value: _div,
                                   items: const ['A', 'B', 'C']
                                       .map(
                                         (d) => DropdownMenuItem(

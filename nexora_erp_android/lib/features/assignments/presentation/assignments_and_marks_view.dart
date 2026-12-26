@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -181,7 +181,7 @@ class _AssignmentsViewState extends ConsumerState<AssignmentsView> {
                 ),
                 const SizedBox(height: 12),
                 DropdownButtonFormField<String>(
-                  initialValue: sub,
+                  value: sub,
                   isExpanded: true,
                   items: subjects
                       .map((s) => DropdownMenuItem(value: s, child: Text(s)))
@@ -190,7 +190,7 @@ class _AssignmentsViewState extends ConsumerState<AssignmentsView> {
                 ),
                 const SizedBox(height: 10),
                 DropdownButtonFormField<int>(
-                  initialValue: unit,
+                  value: unit,
                   items: [1, 2, 3, 4]
                       .map(
                         (u) =>
@@ -233,9 +233,8 @@ class _AssignmentsViewState extends ConsumerState<AssignmentsView> {
                   child: ElevatedButton(
                     onPressed: () async {
                       if (titleCtrl.text.trim().isEmpty ||
-                          bodyCtrl.text.trim().isEmpty) {
+                          bodyCtrl.text.trim().isEmpty)
                         return;
-                      }
                       Navigator.pop(ctx);
                       await ref.read(workspaceProvider.notifier).saveKey(
                         'tasks',
@@ -426,7 +425,7 @@ class _ResultsViewState extends ConsumerState<ResultsView> {
               Expanded(
                 flex: 2,
                 child: DropdownButtonFormField<int>(
-                  initialValue: _subject,
+                  value: _subject,
                   isExpanded: true,
                   items: [
                     const DropdownMenuItem(
@@ -445,7 +444,7 @@ class _ResultsViewState extends ConsumerState<ResultsView> {
               const SizedBox(width: 10),
               Expanded(
                 child: DropdownButtonFormField<int>(
-                  initialValue: _unit,
+                  value: _unit,
                   items: [1, 2, 3, 4]
                       .map(
                         (u) =>
@@ -637,7 +636,7 @@ class _MarksManagementViewState extends ConsumerState<MarksManagementView> {
               Expanded(
                 flex: 2,
                 child: DropdownButtonFormField<int>(
-                  initialValue: _subject.clamp(0, subjects.length - 1),
+                  value: _subject.clamp(0, subjects.length - 1),
                   isExpanded: true,
                   items: List.generate(
                     subjects.length,
@@ -649,7 +648,7 @@ class _MarksManagementViewState extends ConsumerState<MarksManagementView> {
               const SizedBox(width: 10),
               Expanded(
                 child: DropdownButtonFormField<int>(
-                  initialValue: _unit,
+                  value: _unit,
                   items: [1, 2, 3, 4]
                       .map(
                         (u) =>
@@ -674,7 +673,7 @@ class _MarksManagementViewState extends ConsumerState<MarksManagementView> {
             ),
             const SizedBox(height: 6),
             DropdownButtonFormField<String>(
-              initialValue: who['uid'].toString(),
+              value: who['uid'].toString(),
               isExpanded: true,
               items: roster
                   .map(

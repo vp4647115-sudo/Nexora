@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 /// Exact color tokens derived from Nexora-ERP `app/globals.css` and `DESIGN_SYSTEM.md`.
@@ -191,11 +191,9 @@ class NexoraColors extends ThemeExtension<NexoraColors> {
 }
 
 ThemeData buildNexoraTheme() {
-  final interFamily = GoogleFonts.inter().fontFamily;
-  final baseText = ThemeData.light().textTheme;
+  final baseText = GoogleFonts.interTextTheme();
   return ThemeData(
     useMaterial3: true,
-    fontFamily: interFamily,
     scaffoldBackgroundColor: NexoraTokens.background,
     colorScheme: ColorScheme.fromSeed(
       seedColor: NexoraTokens.primaryBlue,
@@ -258,25 +256,24 @@ ThemeData buildNexoraTheme() {
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: NexoraTokens.fieldBackground,
-      constraints: const BoxConstraints(minHeight: 54),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(10),
         borderSide: const BorderSide(color: NexoraTokens.fieldBorder),
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(10),
         borderSide: const BorderSide(color: NexoraTokens.fieldBorder),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(10),
         borderSide: const BorderSide(
           color: NexoraTokens.primaryBlue,
           width: 1.8,
         ),
       ),
       errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(10),
         borderSide: const BorderSide(color: NexoraTokens.errorText),
       ),
     ),
@@ -285,9 +282,9 @@ ThemeData buildNexoraTheme() {
         backgroundColor: NexoraTokens.primaryButtonBlue,
         foregroundColor: Colors.white,
         elevation: 0,
-        minimumSize: const Size(0, 54),
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        minimumSize: const Size(0, 46),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
       ),
     ),
@@ -295,11 +292,11 @@ ThemeData buildNexoraTheme() {
       style: OutlinedButton.styleFrom(
         foregroundColor: NexoraTokens.textPrimary,
         backgroundColor: Colors.white,
-        minimumSize: const Size(0, 54),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        minimumSize: const Size(0, 46),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
         side: const BorderSide(color: NexoraTokens.border),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
       ),
     ),
     dividerTheme: const DividerThemeData(
